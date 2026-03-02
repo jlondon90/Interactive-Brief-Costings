@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NSW Health Interactive Brief Costings</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .section-title {
+            font-size: 1.8em;
+            color: #1e3a8a;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        button.secondary {
+            background: #ef4444;
+        }
+        
+        button.secondary:hover {
+            background: #dc2626;
+        }
+        
+        .table-wrapper {
+            overflow-x: auto;
+            margin-bottom: 30px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+        
+        thead {
+            background: #f3f4f6;
+            border-bottom: 2px solid #e5e7eb;
+        }
+        
+        th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #374151;
+        }
+        
+        tr {
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        tbody tr:hover {
+            background: #f9fafb;
+        }
+        
+        td {
+            padding: 12px 15px;
+        }
+        
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+            font-size: 0.95em;
+            transition: border-color 0.3s ease;
+        }
+        
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .delete-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85em;
+            transition: all 0.3s ease;
+        }
+        
+        .delete-btn:hover {
+            background: #dc2626;
+            transform: scale(1.05);
+        }
+        
+        .summary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 8px;
+            margin-top: 30px;
+        }
+        
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .summary-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 6px;
+            border-left: 4px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .summary-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+        
+        .summary-value {
+            font-size: 2em;
+            font-weight: bold;
+        }
+        
+        .total-box {
+            text-align: right;
+            font-size: 1.3em;
+            padding-top: 20px;
+            border-top: 2px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .total-box .label {
+            opacity: 0.9;
+            margin-right: 20px;
+        }
+        
+        .total-box .value {
+            font-size: 2.5em;
+            font-weight: bold;
+        }
+        
+        .upload-section {
+            background: #f3f4f6;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+        
+        .upload-section label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #374151;
+        }
+        
+        input[type="file"] {
+            padding: 8px;
+        }
+        
+        .info-box {
+            background: #dbeafe;
+            border-left: 4px solid #3b82f6;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            color: #1e40af;
+        }
+        
+        .info-box strong {
+            display: block;
+            margin-bottom: 8px;
+        }
+        
+        .export-section {
+            margin-top: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            table {
+                font-size: 0.85em;
+            }
+            
+            td, th {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>NSW Health Interactive Brief Costings</h1>
+            <p>Calculate staffing costs based on NSW Health award conditions</p>
+        </div>
+        
+        <div class="content">
+            <!-- Upload Section -->
+            <div class="section-title">Step 1: Upload Staff Reference Data</div>
+            <div class="upload-section">
+                <label for="csvFile">Upload CSV with staff salary and designation information:</label>
+                <input type="file" id="csvFile" accept=".csv" />
+                <p style="margin-top: 10px; font-size: 0.9em; color: #6b7280;">
+                    Expected CSV format: Position, Base_Salary, On_Costs_Percentage
+                </p>
+            </div>
+            
+            <!-- Staffing Calculator -->
+            <div class="section-title">Step 2: Build Your Staffing Structure</div>
+            <div class="info-box">
+                <strong>How to use:</strong>
+                Enter position details, FTE (Full Time Equivalent), yearly salary, overtime hours/costs, and on-costs percentage. 
+                The calculator will automatically compute total costs including NSW Health award conditions.
+            </div>
+            
+            <div class="controls">
+                <button onclick="addRow()">+ Add Staff Line</button>
+                <button class="secondary" onclick="clearAllRows()">Clear All</button>
+            </div>
+            
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Position</th>
+                            <th>FTE</th>
+                            <th>Yearly Salary ($)</th>
+                            <th>Overtime Hours</th>
+                            <th>Overtime Rate ($/hr)</th>
+                            <th>Overtime Cost ($)</th>
+                            <th>On-Costs (%)</th>
+                            <th>On-Costs Cost ($)</th>
+                            <th>Total Cost ($)</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="staffTable">
+                        <!-- Rows will be added here -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Summary Section -->
+            <div class="summary">
+                <div class="summary-grid">
+                    <div class="summary-item">
+                        <div class="summary-label">Total FTE</div>
+                        <div class="summary-value" id="totalFTE">0.00</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label">Total Base Salary</div>
+                        <div class="summary-value">$<span id="totalBaseSalary">0.00</span></div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label">Total Overtime Costs</div>
+                        <div class="summary-value">$<span id="totalOvertime">0.00</span></div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label">Total On-Costs</div>
+                        <div class="summary-value">$<span id="totalOnCosts">0.00</span></div>
+                    </div>
+                </div>
+                
+                <div class="total-box">
+                    <span class="label">TOTAL STAFFING COST:</span>
+                    <span class="value">$<span id="totalCost">0.00</span></span>
+                </div>
+            </div>
+            
+            <!-- Export Section -->
+            <div class="export-section">
+                <button onclick="exportToCSV()">📥 Export Results to CSV</button>
+                <button onclick="printCalculation()">🖨️ Print Calculation</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let rowCount = 0;
+        let staffReferenceData = {};
+        
+        function addRow() {
+            rowCount++;
+            const row = document.createElement('tr');
+            row.id = 'row-' + rowCount;
+            row.innerHTML = `
+                <td><input type="text" class="position" placeholder="e.g., Nurse Manager" value="" list="positionList"></td>
+                <td><input type="number" class="fte" min="0" max="1" step="0.1" value="1.0" onchange="updateCalculations()"></td>
+                <td><input type="number" class="salary" min="0" step="1000" value="75000" onchange="updateCalculations()"></td>
+                <td><input type="number" class="overtimeHours" min="0" step="1" value="0" onchange="updateCalculations()"></td>
+                <td><input type="number" class="overtimeRate" min="0" step="10" value="0" onchange="updateCalculations()"></td>
+                <td class="overtimeCost">$0.00</td>
+                <td><input type="number" class="onCostsPercent" min="0" max="100" step="0.1" value="35" onchange="updateCalculations()"></td>
+                <td class="onCostsCost">$0.00</td>
+                <td class="totalRowCost">$0.00</td>
+                <td><button class="delete-btn" onclick="deleteRow(${rowCount})">Delete</button></td>
+            `;
+            document.getElementById('staffTable').appendChild(row);
+            addPositionDatalist();
+        }
+        
+        function deleteRow(rowId) {
+            const row = document.getElementById('row-' + rowId);
+            if (row) {
+                row.remove();
+                updateCalculations();
+            }
+        }
+        
+        function clearAllRows() {
+            if (confirm('Are you sure you want to clear all rows?')) {
+                document.getElementById('staffTable').innerHTML = '';
+                updateCalculations();
+            }
+        }
+        
+        function updateCalculations() {
+            let totalFTE = 0;
+            let totalBaseSalary = 0;
+            let totalOvertime = 0;
+            let totalOnCosts = 0;
+            
+            document.querySelectorAll('#staffTable tr').forEach(row => {
+                const fte = parseFloat(row.querySelector('.fte').value) || 0;
+                const salary = parseFloat(row.querySelector('.salary').value) || 0;
+                const overtimeHours = parseFloat(row.querySelector('.overtimeHours').value) || 0;
+                const overtimeRate = parseFloat(row.querySelector('.overtimeRate').value) || 0;
+                const onCostsPercent = parseFloat(row.querySelector('.onCostsPercent').value) || 0;
+                
+                // Calculate FTE adjusted salary
+                const fteSalary = salary * fte;
+                
+                // Calculate overtime cost
+                const overtimeCost = overtimeHours * overtimeRate;
+                
+                // Calculate on-costs (on base salary + overtime)
+                const totalBeforeCosts = fteSalary + overtimeCost;
+                const onCostsCost = totalBeforeCosts * (onCostsPercent / 100);
+                
+                // Calculate row total
+                const rowTotal = fteSalary + overtimeCost + onCostsCost;
+                
+                // Update row displays
+                row.querySelector('.overtimeCost').textContent = '$' + overtimeCost.toFixed(2);
+                row.querySelector('.onCostsCost').textContent = '$' + onCostsCost.toFixed(2);
+                row.querySelector('.totalRowCost').textContent = '$' + rowTotal.toFixed(2);
+                
+                // Accumulate totals
+                totalFTE += fte;
+                totalBaseSalary += fteSalary;
+                totalOvertime += overtimeCost;
+                totalOnCosts += onCostsCost;
+            });
+            
+            // Update summary
+            document.getElementById('totalFTE').textContent = totalFTE.toFixed(2);
+            document.getElementById('totalBaseSalary').textContent = totalBaseSalary.toFixed(2);
+            document.getElementById('totalOvertime').textContent = totalOvertime.toFixed(2);
+            document.getElementById('totalOnCosts').textContent = totalOnCosts.toFixed(2);
+            
+            const totalCost = totalBaseSalary + totalOvertime + totalOnCosts;
+            document.getElementById('totalCost').textContent = totalCost.toFixed(2);
+        }
+        
+        function addPositionDatalist() {
+            // Create or update datalist for position autocomplete
+            let datalist = document.getElementById('positionList');
+            if (!datalist) {
+                datalist = document.createElement('datalist');
+                datalist.id = 'positionList';
+                document.body.appendChild(datalist);
+            }
+            
+            datalist.innerHTML = '';
+            Object.keys(staffReferenceData).forEach(position => {
+                const option = document.createElement('option');
+                option.value = position;
+                datalist.appendChild(option);
+            });
+        }
+        
+        document.getElementById('csvFile').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const csv = event.target.result;
+                const lines = csv.split('\n');
+                
+                // Parse CSV
+                staffReferenceData = {};
+                for (let i = 1; i < lines.length; i++) {
+                    if (lines[i].trim() === '') continue;
+                    
+                    const values = lines[i].split(',').map(v => v.trim());
+                    if (values.length >= 3) {
+                        const position = values[0];
+                        const baseSalary = parseFloat(values[1]);
+                        const onCostsPercent = parseFloat(values[2]);
+                        
+                        staffReferenceData[position] = {
+                            salary: baseSalary,
+                            onCosts: onCostsPercent
+                        };
+                    }
+                }
+                
+                addPositionDatalist();
+                alert('Staff reference data loaded successfully!');
+            };
+            reader.readAsText(file);
+        });
+        
+        function exportToCSV() {
+            let csv = 'Position,FTE,Yearly Salary,Overtime Hours,Overtime Rate,Overtime Cost,On-Costs %,On-Costs Cost,Total Cost\n';
+            
+            document.querySelectorAll('#staffTable tr').forEach(row => {
+                const position = row.querySelector('.position').value;
+                const fte = row.querySelector('.fte').value;
+                const salary = row.querySelector('.salary').value;
+                const overtimeHours = row.querySelector('.overtimeHours').value;
+                const overtimeRate = row.querySelector('.overtimeRate').value;
+                const overtimeCost = row.querySelector('.overtimeCost').textContent.replace('$', '');
+                const onCostsPercent = row.querySelector('.onCostsPercent').value;
+                const onCostsCost = row.querySelector('.onCostsCost').textContent.replace('$', '');
+                const totalCost = row.querySelector('.totalRowCost').textContent.replace('$', '');
+                
+                csv += "`"${position}",${fte},${salary},${overtimeHours},${overtimeRate},${overtimeCost},${onCostsPercent},${onCostsCost},${totalCost}\n`;
+            });
+            
+            const totals = [
+                '',
+                document.getElementById('totalFTE').textContent,
+                document.getElementById('totalBaseSalary').textContent,
+                '',
+                '',
+                document.getElementById('totalOvertime').textContent,
+                '',
+                document.getElementById('totalOnCosts').textContent,
+                document.getElementById('totalCost').textContent
+            ];
+            csv += "`"TOTAL",${totals.join(',')}\n`;
+            
+            downloadCSV(csv);
+        }
+        
+        function downloadCSV(csv) {
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'staffing-costs-' + new Date().toISOString().split('T')[0] + '.csv';
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+        }
+        
+        function printCalculation() {
+            window.print();
+        }
+        
+        // Initialize with one empty row
+        addRow();
+    </script>
+</body>
+</html>
