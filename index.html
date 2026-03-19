@@ -235,6 +235,84 @@
         .rate-sat { background: #fef3c7; color: #92400e; }
         .rate-sun { background: #ffe4e6; color: #9f1239; }
 
+        /* Schedule pattern column */
+        .col-sched { width: 108px; }
+        .week-a-tag, .week-b-tag {
+            display: inline-block;
+            font-size: 0.7em;
+            font-weight: 700;
+            padding: 1px 5px;
+            border-radius: 3px;
+            margin-bottom: 2px;
+        }
+        .week-a-tag { background: #dbeafe; color: #1e40af; }
+        .week-b-tag { background: #ede9fe; color: #5b21b6; }
+
+        /* Week B sub-row */
+        .week-b-row { background: #faf5ff !important; }
+        .week-b-row:hover { background: #f3e8ff !important; }
+        .week-b-row td { padding: 5px 6px; border-top: none; }
+        .week-b-label {
+            font-size: 0.82em;
+            font-weight: 600;
+            color: #7c3aed;
+            padding-left: 16px;
+        }
+
+        /* On-costs breakdown */
+        .oc-breakdown {
+            display: none;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed #fde68a;
+            width: 100%;
+        }
+        .oc-breakdown.visible { display: flex; }
+        .oc-field {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+        .oc-field label {
+            font-size: 0.72em;
+            font-weight: 600;
+            color: #92400e;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+        .oc-input-wrap {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .oc-input-wrap input {
+            width: 62px;
+            padding: 5px 7px;
+            border: 1px solid #fde68a;
+            border-radius: 4px;
+            font-size: 0.88em;
+            background: white;
+            text-align: right;
+        }
+        .oc-input-wrap input:focus {
+            outline: none;
+            border-color: #f59e0b;
+        }
+        .oc-input-wrap span { font-size: 0.85em; color: #78350f; font-weight: 600; }
+        .oc-total-val {
+            font-size: 1.1em;
+            font-weight: 800;
+            color: #78350f;
+            background: #fef3c7;
+            border: 1px solid #fde68a;
+            border-radius: 4px;
+            padding: 4px 10px;
+        }
+        .oc-divider { width: 1px; height: 36px; background: #fde68a; margin: 0 4px; }
+
         /* Delete button */
         .del-btn {
             background: none;
@@ -349,12 +427,51 @@
         <div class="options-bar">
             <strong>⚙ Costing Options</strong>
             <div class="toggle-group">
-                <span class="toggle-label">Apply 20% On-Costs (superannuation, leave loading, overheads)</span>
+                <span class="toggle-label">Apply On-Costs</span>
                 <label class="switch">
                     <input type="checkbox" id="onCostsToggle" onchange="recalcAll()">
                     <span class="slider"></span>
                 </label>
                 <span class="on-cost-value" id="onCostLabel">OFF</span>
+            </div>
+
+            <!-- Breakdown (shown when on-costs enabled) -->
+            <div class="oc-breakdown" id="ocBreakdown">
+                <div class="oc-field">
+                    <label>Superannuation</label>
+                    <div class="oc-input-wrap">
+                        <input type="number" id="ocSuper" value="11.5" min="0" max="50" step="0.1" oninput="recalcAll()">
+                        <span>%</span>
+                    </div>
+                </div>
+                <div class="oc-field">
+                    <label>Annual Leave</label>
+                    <div class="oc-input-wrap">
+                        <input type="number" id="ocAL" value="4.0" min="0" max="50" step="0.1" oninput="recalcAll()">
+                        <span>%</span>
+                    </div>
+                </div>
+                <div class="oc-field">
+                    <label>Leave Loading</label>
+                    <div class="oc-input-wrap">
+                        <input type="number" id="ocLL" value="1.75" min="0" max="50" step="0.1" oninput="recalcAll()">
+                        <span>%</span>
+                    </div>
+                </div>
+                <div class="oc-field">
+                    <label>Other / Overheads</label>
+                    <div class="oc-input-wrap">
+                        <input type="number" id="ocOther" value="2.75" min="0" max="50" step="0.1" oninput="recalcAll()">
+                        <span>%</span>
+                    </div>
+                </div>
+                <div class="oc-divider"></div>
+                <div class="oc-field">
+                    <label>Total On-Cost Rate</label>
+                    <div class="oc-input-wrap">
+                        <span class="oc-total-val" id="ocTotalPct">20.00%</span>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -372,6 +489,7 @@
                 <thead>
                     <tr>
                         <th class="col-num">#</th>
+                        <th class="col-sched">Schedule</th>
                         <th class="col-class">Classification / Award Level</th>
                         <th class="col-role">Role Description</th>
                         <th class="col-fte">FTE</th>
@@ -384,7 +502,7 @@
                         <th class="col-hrs">Sunday Hrs/Wk <span class="rate-badge rate-sun">×1.75</span></th>
                         <th class="col-cost">Sunday Cost ($)</th>
                         <th class="col-cost">Subtotal (Base)</th>
-                        <th class="col-cost">On-Costs (20%)</th>
+                        <th class="col-cost" id="thOnCosts">On-Costs</th>
                         <th class="col-total">Annual Total ($)</th>
                         <th class="col-act"></th>
                     </tr>
@@ -414,7 +532,7 @@
                     <div class="val">$<span id="sumSun">0</span></div>
                 </div>
                 <div class="summary-card">
-                    <div class="lbl">Total On-Costs (20%)</div>
+                    <div class="lbl" id="sumOCLbl">Total On-Costs</div>
                     <div class="val">$<span id="sumOC">0</span></div>
                 </div>
             </div>
@@ -505,6 +623,7 @@ const CLASSIFICATIONS = {
 };
 
 const WEEKS_PER_YEAR = 52.18;
+const FORTNIGHTLY_OCCURRENCES = 26;   // each week pattern occurs 26× per year
 const HOURS_PER_WEEK_FTE = 38;
 
 let rowIndex = 0;
@@ -537,10 +656,19 @@ const CLASS_OPTIONS = buildClassOptions();
 function addRow() {
     rowIndex++;
     const id = rowIndex;
+    const tbody = document.getElementById('staffBody');
+
+    // ── Main row ──
     const tr = document.createElement('tr');
     tr.id = `row-${id}`;
     tr.innerHTML = `
         <td class="col-num">${id}</td>
+        <td class="col-sched">
+            <select id="sched-${id}" onchange="toggleSchedule(${id})" style="font-size:0.82em">
+                <option value="weekly">Weekly ×52</option>
+                <option value="fortnightly">Fortnightly A/B</option>
+            </select>
+        </td>
         <td class="col-class">
             <select id="cls-${id}" onchange="onClassChange(${id})">
                 ${CLASS_OPTIONS}
@@ -559,14 +687,17 @@ function addRow() {
             <input type="number" id="hrly-${id}" value="0" min="0" step="0.01" oninput="onHourlyChange(${id})">
         </td>
         <td class="col-hrs">
+            <div><span class="week-a-tag" id="tagAWd-${id}" style="display:none">Wk A</span></div>
             <input type="number" id="wdHrs-${id}" value="38" min="0" max="168" step="0.5" oninput="recalcRow(${id})">
         </td>
         <td class="computed" id="wdCost-${id}">$0</td>
         <td class="col-hrs">
+            <div><span class="week-a-tag" id="tagASat-${id}" style="display:none">Wk A</span></div>
             <input type="number" id="satHrs-${id}" value="0" min="0" max="168" step="0.5" oninput="recalcRow(${id})">
         </td>
         <td class="computed" id="satCost-${id}">$0</td>
         <td class="col-hrs">
+            <div><span class="week-a-tag" id="tagASun-${id}" style="display:none">Wk A</span></div>
             <input type="number" id="sunHrs-${id}" value="0" min="0" max="168" step="0.5" oninput="recalcRow(${id})">
         </td>
         <td class="computed" id="sunCost-${id}">$0</td>
@@ -575,7 +706,53 @@ function addRow() {
         <td class="computed highlight" id="tot-${id}">$0</td>
         <td class="col-act"><button class="del-btn" onclick="deleteRow(${id})" title="Remove row">✕</button></td>
     `;
-    document.getElementById('staffBody').appendChild(tr);
+    tbody.appendChild(tr);
+
+    // ── Week B sub-row (hidden until fortnightly selected) ──
+    const trB = document.createElement('tr');
+    trB.id = `rowB-${id}`;
+    trB.className = 'week-b-row';
+    trB.style.display = 'none';
+    trB.innerHTML = `
+        <td></td>
+        <td></td>
+        <td colspan="2" style="padding-left:20px">
+            <span class="week-b-label">↳ Week B <span class="rate-badge" style="background:#ede9fe;color:#5b21b6">×26/yr</span></span>
+        </td>
+        <td></td><td></td><td></td>
+        <td class="col-hrs">
+            <div><span class="week-b-tag">Wk B</span></div>
+            <input type="number" id="wdHrsB-${id}" value="0" min="0" max="168" step="0.5" oninput="recalcRow(${id})">
+        </td>
+        <td class="computed" id="wdCostB-${id}">$0</td>
+        <td class="col-hrs">
+            <div><span class="week-b-tag">Wk B</span></div>
+            <input type="number" id="satHrsB-${id}" value="0" min="0" max="168" step="0.5" oninput="recalcRow(${id})">
+        </td>
+        <td class="computed" id="satCostB-${id}">$0</td>
+        <td class="col-hrs">
+            <div><span class="week-b-tag">Wk B</span></div>
+            <input type="number" id="sunHrsB-${id}" value="0" min="0" max="168" step="0.5" oninput="recalcRow(${id})">
+        </td>
+        <td class="computed" id="sunCostB-${id}">$0</td>
+        <td colspan="4"></td>
+    `;
+    tbody.appendChild(trB);
+
+    recalcRow(id);
+}
+
+/* ── Toggle fortnightly schedule ── */
+function toggleSchedule(id) {
+    const mode = document.getElementById(`sched-${id}`).value;
+    const rowB = document.getElementById(`rowB-${id}`);
+    const isFort = mode === 'fortnightly';
+
+    rowB.style.display = isFort ? '' : 'none';
+    ['tagAWd','tagASat','tagASun'].forEach(t => {
+        const el = document.getElementById(`${t}-${id}`);
+        if (el) el.style.display = isFort ? 'inline-block' : 'none';
+    });
     recalcRow(id);
 }
 
@@ -604,39 +781,95 @@ function onHourlyChange(id) {
     recalcRow(id);
 }
 
+/* ── Get current on-cost % ── */
+function getOCRate() {
+    const s  = parseFloat(document.getElementById('ocSuper').value)  || 0;
+    const al = parseFloat(document.getElementById('ocAL').value)     || 0;
+    const ll = parseFloat(document.getElementById('ocLL').value)     || 0;
+    const ot = parseFloat(document.getElementById('ocOther').value)  || 0;
+    return (s + al + ll + ot) / 100;
+}
+
 /* ── Recalculate a single row ── */
 function recalcRow(id) {
-    const fte      = parseFloat(document.getElementById(`fte-${id}`).value)   || 0;
-    const hrly     = parseFloat(document.getElementById(`hrly-${id}`).value)  || 0;
-    const wdHrs    = parseFloat(document.getElementById(`wdHrs-${id}`).value) || 0;
-    const satHrs   = parseFloat(document.getElementById(`satHrs-${id}`).value)|| 0;
-    const sunHrs   = parseFloat(document.getElementById(`sunHrs-${id}`).value)|| 0;
+    const fte    = parseFloat(document.getElementById(`fte-${id}`).value)    || 0;
+    const hrly   = parseFloat(document.getElementById(`hrly-${id}`).value)   || 0;
+    const mode   = document.getElementById(`sched-${id}`).value;
+    const isFort = mode === 'fortnightly';
+    const occ    = isFort ? FORTNIGHTLY_OCCURRENCES : WEEKS_PER_YEAR;
 
-    const baseHrly  = hrly * fte;
-    const wdCost    = baseHrly * wdHrs  * WEEKS_PER_YEAR;
-    const satCost   = baseHrly * satHrs * WEEKS_PER_YEAR * 1.5;
-    const sunCost   = baseHrly * sunHrs * WEEKS_PER_YEAR * 1.75;
-    const subtotal  = wdCost + satCost + sunCost;
-    const applyOC   = document.getElementById('onCostsToggle').checked;
-    const ocAmt     = applyOC ? subtotal * 0.20 : 0;
-    const rowTotal  = subtotal + ocAmt;
+    const baseHrly = hrly * fte;
 
-    document.getElementById(`wdCost-${id}`).textContent  = fmt(wdCost);
-    document.getElementById(`satCost-${id}`).textContent = fmt(satCost);
-    document.getElementById(`sunCost-${id}`).textContent = fmt(sunCost);
-    document.getElementById(`sub-${id}`).textContent     = fmt(subtotal);
-    document.getElementById(`oc-${id}`).textContent      = applyOC ? fmt(ocAmt) : '—';
-    document.getElementById(`tot-${id}`).textContent     = fmt(rowTotal);
+    // ── Week A (or only week for 'weekly' mode) ──
+    const wdHrs  = parseFloat(document.getElementById(`wdHrs-${id}`).value)  || 0;
+    const satHrs = parseFloat(document.getElementById(`satHrs-${id}`).value) || 0;
+    const sunHrs = parseFloat(document.getElementById(`sunHrs-${id}`).value) || 0;
+
+    const wdCostA  = baseHrly * wdHrs  * occ;
+    const satCostA = baseHrly * satHrs * occ * 1.5;
+    const sunCostA = baseHrly * sunHrs * occ * 1.75;
+
+    document.getElementById(`wdCost-${id}`).textContent  = fmt(wdCostA);
+    document.getElementById(`satCost-${id}`).textContent = fmt(satCostA);
+    document.getElementById(`sunCost-${id}`).textContent = fmt(sunCostA);
+
+    // ── Week B (fortnightly only) ──
+    let wdCostB = 0, satCostB = 0, sunCostB = 0;
+    if (isFort) {
+        const wdHrsB  = parseFloat(document.getElementById(`wdHrsB-${id}`).value)  || 0;
+        const satHrsB = parseFloat(document.getElementById(`satHrsB-${id}`).value) || 0;
+        const sunHrsB = parseFloat(document.getElementById(`sunHrsB-${id}`).value) || 0;
+
+        wdCostB  = baseHrly * wdHrsB  * FORTNIGHTLY_OCCURRENCES;
+        satCostB = baseHrly * satHrsB * FORTNIGHTLY_OCCURRENCES * 1.5;
+        sunCostB = baseHrly * sunHrsB * FORTNIGHTLY_OCCURRENCES * 1.75;
+
+        document.getElementById(`wdCostB-${id}`).textContent  = fmt(wdCostB);
+        document.getElementById(`satCostB-${id}`).textContent = fmt(satCostB);
+        document.getElementById(`sunCostB-${id}`).textContent = fmt(sunCostB);
+    }
+
+    // ── Totals ──
+    const subtotal = wdCostA + satCostA + sunCostA + wdCostB + satCostB + sunCostB;
+    const applyOC  = document.getElementById('onCostsToggle').checked;
+    const ocRate   = applyOC ? getOCRate() : 0;
+    const ocAmt    = subtotal * ocRate;
+    const rowTotal = subtotal + ocAmt;
+
+    document.getElementById(`sub-${id}`).textContent = fmt(subtotal);
+    document.getElementById(`oc-${id}`).textContent  = applyOC ? fmt(ocAmt) : '—';
+    document.getElementById(`tot-${id}`).textContent = fmt(rowTotal);
 
     recalcSummary();
 }
 
 /* ── Recalculate summary ── */
 function recalcAll() {
-    // update on-cost label
     const on = document.getElementById('onCostsToggle').checked;
-    document.getElementById('onCostLabel').textContent = on ? 'ON (20%)' : 'OFF';
-    // recalc each row
+    const breakdown = document.getElementById('ocBreakdown');
+
+    // Show/hide breakdown panel
+    breakdown.classList.toggle('visible', on);
+
+    // Update total % display
+    const totalPct = on
+        ? (parseFloat(document.getElementById('ocSuper').value)  || 0)
+        + (parseFloat(document.getElementById('ocAL').value)     || 0)
+        + (parseFloat(document.getElementById('ocLL').value)     || 0)
+        + (parseFloat(document.getElementById('ocOther').value)  || 0)
+        : 0;
+
+    document.getElementById('ocTotalPct').textContent = totalPct.toFixed(2) + '%';
+    document.getElementById('onCostLabel').textContent = on ? `ON (${totalPct.toFixed(1)}%)` : 'OFF';
+
+    // Update table header
+    const th = document.getElementById('thOnCosts');
+    if (th) th.textContent = on ? `On-Costs (${totalPct.toFixed(1)}%)` : 'On-Costs';
+
+    // Update summary card label
+    const sumOCLbl = document.getElementById('sumOCLbl');
+    if (sumOCLbl) sumOCLbl.textContent = on ? `Total On-Costs (${totalPct.toFixed(1)}%)` : 'Total On-Costs';
+
     getAllIds().forEach(id => recalcRow(id));
 }
 
@@ -670,8 +903,11 @@ function recalcSummary() {
 
 /* ── Delete row ── */
 function deleteRow(id) {
-    const row = document.getElementById(`row-${id}`);
-    if (row) { row.remove(); recalcSummary(); }
+    const row  = document.getElementById(`row-${id}`);
+    const rowB = document.getElementById(`rowB-${id}`);
+    if (row)  row.remove();
+    if (rowB) rowB.remove();
+    recalcSummary();
 }
 
 /* ── Clear all ── */
@@ -685,7 +921,10 @@ function clearAll() {
 
 /* ── Helpers ── */
 function getAllIds() {
-    return [...document.querySelectorAll('#staffBody tr')].map(tr => tr.id.replace('row-',''));
+    // Only return main rows (id starts with 'row-', not 'rowB-')
+    return [...document.querySelectorAll('#staffBody tr[id^="row-"]')]
+        .filter(tr => !tr.id.startsWith('rowB-'))
+        .map(tr => tr.id.replace('row-', ''));
 }
 
 function fmt(n) {
@@ -699,35 +938,67 @@ function fmtNum(n) {
 
 /* ── Export CSV ── */
 function exportCSV() {
-    const proj  = document.getElementById('projName').value || 'Staffing Costs';
-    const prepBy= document.getElementById('prepBy').value || '';
-    const date  = document.getElementById('projDate').value || '';
-    const fy    = document.getElementById('projFY').value || '';
-    const cc    = document.getElementById('costCentre').value || '';
-    const onCosts = document.getElementById('onCostsToggle').checked ? 'Yes (20%)' : 'No';
+    const proj   = document.getElementById('projName').value  || 'Staffing Costs';
+    const prepBy = document.getElementById('prepBy').value    || '';
+    const date   = document.getElementById('projDate').value  || '';
+    const fy     = document.getElementById('projFY').value    || '';
+    const cc     = document.getElementById('costCentre').value|| '';
+    const ocOn   = document.getElementById('onCostsToggle').checked;
+    const ocPct  = document.getElementById('ocTotalPct').textContent;
+    const onCostsTxt = ocOn
+        ? `Yes (${ocPct}) — Super: ${document.getElementById('ocSuper').value}%, AL: ${document.getElementById('ocAL').value}%, LL: ${document.getElementById('ocLL').value}%, Other: ${document.getElementById('ocOther').value}%`
+        : 'No';
 
-    let csv = `Project,${proj}\nPrepared By,${prepBy}\nDate,${date}\nFinancial Year,${fy}\nCost Centre,${cc}\nOn-Costs Applied,${onCosts}\n\n`;
-    csv += `#,Classification,Role Description,FTE,Annual Salary ($),Hourly Rate ($),Weekday Hrs/Wk,Weekday Cost ($),Sat Hrs/Wk,Sat Cost ($),Sun Hrs/Wk,Sun Cost ($),Subtotal ($),On-Costs ($),Annual Total ($)\n`;
+    let csv = `Project,${proj}\nPrepared By,${prepBy}\nDate,${date}\nFinancial Year,${fy}\nCost Centre,${cc}\nOn-Costs Applied,${onCostsTxt}\n\n`;
+    csv += `#,Schedule,Classification,Role Description,FTE,Annual Salary ($),Hourly Rate ($/hr),`;
+    csv += `Wk A – Weekday Hrs,Wk A – Weekday Cost ($),Wk A – Sat Hrs (×1.5),Wk A – Sat Cost ($),Wk A – Sun Hrs (×1.75),Wk A – Sun Cost ($),`;
+    csv += `Wk B – Weekday Hrs,Wk B – Weekday Cost ($),Wk B – Sat Hrs (×1.5),Wk B – Sat Cost ($),Wk B – Sun Hrs (×1.75),Wk B – Sun Cost ($),`;
+    csv += `Subtotal ($),On-Costs ($),Annual Total ($)\n`;
 
     getAllIds().forEach(id => {
-        const cls  = document.getElementById(`cls-${id}`).value;
-        const role = document.getElementById(`role-${id}`).value;
-        const fte  = document.getElementById(`fte-${id}`).value;
-        const sal  = document.getElementById(`sal-${id}`).value;
-        const hrly = document.getElementById(`hrly-${id}`).value;
+        const cls   = document.getElementById(`cls-${id}`).value;
+        const role  = document.getElementById(`role-${id}`).value;
+        const fte   = document.getElementById(`fte-${id}`).value;
+        const sal   = document.getElementById(`sal-${id}`).value;
+        const hrly  = document.getElementById(`hrly-${id}`).value;
+        const sched = document.getElementById(`sched-${id}`).value;
+        const isFort = sched === 'fortnightly';
+        const schedLabel = isFort ? 'Fortnightly (A/B)' : 'Weekly';
+
         const wdH  = document.getElementById(`wdHrs-${id}`).value;
         const satH = document.getElementById(`satHrs-${id}`).value;
         const sunH = document.getElementById(`sunHrs-${id}`).value;
         const wdC  = document.getElementById(`wdCost-${id}`).textContent.replace(/[$,]/g,'');
         const satC = document.getElementById(`satCost-${id}`).textContent.replace(/[$,]/g,'');
         const sunC = document.getElementById(`sunCost-${id}`).textContent.replace(/[$,]/g,'');
-        const sub  = document.getElementById(`sub-${id}`).textContent.replace(/[$,]/g,'');
-        const oc   = document.getElementById(`oc-${id}`).textContent.replace(/[$,—]/g,'');
-        const tot  = document.getElementById(`tot-${id}`).textContent.replace(/[$,]/g,'');
-        csv += `${id},"${cls}","${role}",${fte},${sal},${hrly},${wdH},${wdC},${satH},${satC},${sunH},${sunC},${sub},${oc},${tot}\n`;
+
+        let wdHB='', satHB='', sunHB='', wdCB='', satCB='', sunCB='';
+        if (isFort) {
+            wdHB  = document.getElementById(`wdHrsB-${id}`).value;
+            satHB = document.getElementById(`satHrsB-${id}`).value;
+            sunHB = document.getElementById(`sunHrsB-${id}`).value;
+            wdCB  = document.getElementById(`wdCostB-${id}`).textContent.replace(/[$,]/g,'');
+            satCB = document.getElementById(`satCostB-${id}`).textContent.replace(/[$,]/g,'');
+            sunCB = document.getElementById(`sunCostB-${id}`).textContent.replace(/[$,]/g,'');
+        }
+
+        const sub = document.getElementById(`sub-${id}`).textContent.replace(/[$,]/g,'');
+        const oc  = document.getElementById(`oc-${id}`).textContent.replace(/[$,—]/g,'');
+        const tot = document.getElementById(`tot-${id}`).textContent.replace(/[$,]/g,'');
+
+        csv += `${id},"${schedLabel}","${cls}","${role}",${fte},${sal},${hrly},`;
+        csv += `${wdH},${wdC},${satH},${satC},${sunH},${sunC},`;
+        csv += `${wdHB},${wdCB},${satHB},${satCB},${sunHB},${sunCB},`;
+        csv += `${sub},${oc},${tot}\n`;
     });
 
-    csv += `\nTOTALS,,,${ document.getElementById('sumFTE').textContent },,,,${document.getElementById('sumBase').textContent.replace(/,/g,'')},,${document.getElementById('sumSat').textContent.replace(/,/g,'')},,${document.getElementById('sumSun').textContent.replace(/,/g,'')},,${document.getElementById('sumOC').textContent.replace(/,/g,'')},${ document.getElementById('sumTotal').textContent.replace(/,/g,'')}\n`;
+    const sumFTE  = document.getElementById('sumFTE').textContent;
+    const sumBase = document.getElementById('sumBase').textContent.replace(/,/g,'');
+    const sumSat  = document.getElementById('sumSat').textContent.replace(/,/g,'');
+    const sumSun  = document.getElementById('sumSun').textContent.replace(/,/g,'');
+    const sumOC   = document.getElementById('sumOC').textContent.replace(/,/g,'');
+    const sumTot  = document.getElementById('sumTotal').textContent.replace(/,/g,'');
+    csv += `\nTOTALS,,,,${sumFTE},,,${sumBase},,${sumSat},,${sumSun},,,,,,,,${sumOC},${sumTot}\n`;
 
     const blob = new Blob([csv], { type: 'text/csv' });
     const url  = URL.createObjectURL(blob);
